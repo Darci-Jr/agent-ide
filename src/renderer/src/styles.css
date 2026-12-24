@@ -180,6 +180,7 @@ button:disabled {
 }
 
 .tab button[role='tab'] {
+  position: relative;
   height: 41px;
   padding: 0 4px 0 16px;
   background: transparent;
@@ -207,6 +208,31 @@ button:disabled {
 .tab:hover .env-close,
 .env-close:focus-visible {
   opacity: 1;
+}
+
+/* Sessão do Claude trabalhando: ocupa o recuo da aba, para a largura não mudar ao aparecer. */
+.working-mark {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 16px;
+}
+
+.working-mark::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--busy);
+  animation: working-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes working-pulse {
+  50% {
+    opacity: 0.35;
+  }
 }
 
 /* Alfinete: aparece ao passar o mouse; na aba fixada fica sempre visível. */
@@ -1297,7 +1323,9 @@ button:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
   }

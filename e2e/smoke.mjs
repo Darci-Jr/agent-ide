@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { button, check, dialogs, finish, here, launch, prepare, shot, sleep, waitFor } from './app.mjs'
+import { button, check, dialogs, finish, here, launch, prepare, shot, sleep, useBusyClaude, waitFor } from './app.mjs'
 
 const dirs = prepare()
 const { base, project, profile, workspaceDir, projectsParent, transcripts, exchange, pluginState, git } = dirs
@@ -835,6 +835,7 @@ await newTerminal(page)
 const workingIndex = (await page.locator('.environment:visible .terminal-panel').count()) - 1
 await typeIn(page, workingIndex, `${sh.loop}\r`)
 await sleep(8000)
+check('um terminal com saída contínua não acende a aba', (await page.locator('.tab.on .working-mark').count()) === 0)
 const tabsAtClose = await tabNames(page)
 await app.close()
 await sleep(500)
@@ -987,8 +988,23 @@ check('reabrir pelo histórico retoma as sessões', (await page.locator('.enviro
 await closeTab('loja')
 await app.close()
 await sleep(500)
+useBusyClaude(dirs)
 ;({ app, page } = await launchApp())
 await page.waitForSelector('.home-actions')
 check('sem abas abertas, reabre na tela inicial', (await page.locator('.tab-list [role=tab]').count()) === 0)
 check('a tela inicial oferece Retomar', await page.getByRole('button', { name: /^Retomar/ }).isVisible())
+
+// Sessão do Claude trabalhando: ponto na aba do ambiente, sem mudar a largura dela
+await button(page, 'Criar sessão').click()
+await projectRow(page, 'loja').click()
+const busyTab = page.locator('.tab.on [role=tab]')
+await busyTab.waitFor()
+const workingMark = busyTab.locator('.working-mark')
+const idleWidth = (await box(busyTab)).width
+check('ao abrir, a aba não aparece como trabalhando', (await workingMark.count()) === 0)
+const lit = await workingMark.waitFor({ timeout: 15000 }).then(() => true, () => false)
+check('sessão do Claude trabalhando acende a aba', lit)
+check('a dica diz qual sessão trabalha', lit && /^Trabalhando: ./.test(await workingMark.getAttribute('data-tip')))
+check('o ponto não muda a largura da aba', (await box(busyTab)).width === idleWidth)
+await shot(page, '10c-aba-trabalhando')
 await finish(app, dirs)

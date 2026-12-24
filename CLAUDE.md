@@ -74,6 +74,7 @@ Um novo canal de IPC passa por três arquivos: `shared/types.ts`, `preload/index
 - Sessão que trabalhava quando foi encerrada mostra "Atenção" até a pessoa digitar nela ou dispensar.
 - O + logo após as abas de ambiente leva direto ao Novo ambiente.
 - Abas de ambiente se reordenam arrastando. Fixadas (alfinete) ficam sempre à esquerda; arrastar não cruza entre fixadas e demais. O fixado fica no ambiente e não vai para o template.
+- Um ponto pulsando na aba do ambiente, inclusive na ativa, indica sessão do Claude trabalhando, e a dica diz quais. Terminais não contam. O "!" de Atenção é independente.
 - Template é o molde (projetos, quantas sessões e terminais, layout, sem conversas) e não aparece nas abas; ambiente é onde se trabalha. Templates são criados pela tela de Templates, pelo Novo ambiente ou a partir de um ambiente aberto, e só eles são exportados e importados, com os projetos pelo nome.
 - Novo ambiente: vários projetos, cada um com quantas sessões do Claude e terminais quiser (até 8 de cada), e pastas novas, cada uma com nome e local próprios, que viram projetos vazios. No topo ficam os templates salvos: um clique abre o ambiente na hora, e o ajuste preenche a tabela com as quantidades dele.
 - Não há ambiente temporário: todo ambiente é salvo. A sessão rápida vira um ambiente com o nome do projeto e a data, e qualquer ambiente é renomeado com clique duplo na aba.
