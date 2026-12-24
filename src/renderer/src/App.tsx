@@ -32,6 +32,12 @@ function initialTheme(): Theme {
   }
 }
 
+/** Só sessões do Claude contam: um terminal com servidor soltando log deixaria a aba acesa sempre. */
+function workingTip(env: Environment, states: Map<string, SessionState>): string | null {
+  const titles = env.sessions.filter((s) => s.adapterId === 'claude' && states.get(s.id)?.working).map((s) => s.title)
+  return titles.length ? `Trabalhando: ${titles.join(', ')}` : null
+}
+
 type Modal = { kind: 'template'; env: Environment } | { kind: 'settings' }
 
 export function App(): ReactNode {
@@ -97,6 +103,10 @@ export function App(): ReactNode {
     .map((id) => environments.find((e) => e.id === id))
     .filter((e): e is Environment => Boolean(e))
     .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)))
+  const workingTips = new Map(openEnvs.flatMap((env) => {
+    const tip = workingTip(env, states)
+    return tip ? [[env.id, tip] as const] : []
+  }))
   const [dragging, setDragging] = useState<string | null>(null)
   const [dropHint, setDropHint] = useState<{ id: string; after: boolean } | null>(null)
 
@@ -475,10 +485,12 @@ export function App(): ReactNode {
                   type="button"
                   role="tab"
                   aria-selected={env.id === activeId}
+                  aria-description={workingTips.get(env.id)}
                   data-tip="Clique duas vezes para renomear"
                   onClick={() => setActiveId(env.id)}
                   onDoubleClick={() => setRenaming(env.id)}
                 >
+                  {workingTips.has(env.id) && <span className="working-mark" aria-hidden="true" data-tip={workingTips.get(env.id)} />}
                   {env.name}
                 </button>
               )}

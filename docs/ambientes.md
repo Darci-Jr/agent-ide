@@ -28,7 +28,8 @@ Cada aba de cima é um ambiente, com layout e sessões próprios.
 - **Layout livre:** arraste, divida e agrupe painéis. Destaque uma sessão e volte para a grade sem
   reiniciar nada.
 - **Abas:** renomeie com clique duplo, reordene arrastando e fixe com o alfinete; as fixadas ficam
-  sempre à esquerda.
+  sempre à esquerda. Um ponto azul pulsando indica que alguma sessão do Claude do ambiente está
+  trabalhando; passe o mouse nele para ver quais. Terminais não contam.
 - **Fechar não apaga:** fechar uma aba pede confirmação e guarda o ambiente. Apagar é uma ação
   separada.
 - **Histórico de ambientes:** na tela inicial, lista abertos e fechados, com busca por ambiente,

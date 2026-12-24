@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const here = dirname(fileURLToPath(import.meta.url))
@@ -107,6 +107,20 @@ export async function launch(dirs) {
   })
   await page.waitForSelector('.app')
   return { app, page }
+}
+
+// Troca o Claude, nas próximas aberturas do app, por um que solta saída sem parar: "trabalha" sem gastar tokens.
+export function useBusyClaude(dirs) {
+  const bin = join(dirs.base, 'claude-ocupado')
+  mkdirSync(bin, { recursive: true })
+  const script = join(bin, 'ocupado.cjs')
+  writeFileSync(script, "setInterval(() => console.log('TRABALHANDO'), 300)\n")
+  writeFileSync(join(bin, 'claude.cmd'), `@"${process.execPath}" "${script}"\r\n`)
+  writeFileSync(join(bin, 'claude'), `#!/bin/sh\nexec "${process.execPath}" "${script}"\n`, { mode: 0o755 })
+  process.env.PATH = bin + delimiter + process.env.PATH
+  // No Mac e no Linux o app relê o PATH do shell de login, que poria o Claude real na frente. Sem shell
+  // válido ele mantém este PATH; em troca, terminais comuns não abrem depois disto.
+  if (process.platform !== 'win32') process.env.SHELL = '/nao-existe'
 }
 
 // Atalho para testes pontuais: primeiro uso feito e um ambiente "loja" aberto com uma sessão do Claude.
