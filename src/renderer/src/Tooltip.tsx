@@ -59,8 +59,8 @@ export function Tooltip(): ReactNode {
     if (!tip || !box.current) return
     const { width, height } = box.current.getBoundingClientRect()
     const { target } = tip
-    // Na barra lateral a dica fica à direita; nos demais casos, abaixo do ícone.
-    const beside = target.left < 60
+    // Na barra lateral a dica fica à direita; nos demais casos, inclusive nas abas do topo, abaixo do ícone.
+    const beside = target.left < 60 && target.top > 40
     const left = beside ? target.right + GAP : target.left + target.width / 2 - width / 2
     const top = beside ? target.top + target.height / 2 - height / 2 : target.bottom + GAP
     setPosition({
